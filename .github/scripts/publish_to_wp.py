@@ -10,7 +10,10 @@ WP_USER = os.environ["WP_USER"]
 WP_APP_PASS = os.environ["WP_APP_PASS"]
 POST_STATUS = os.environ.get("WP_POST_STATUS", "publish")
 AUTH = (WP_USER, WP_APP_PASS)
-HEADERS = {"Content-Type": "application/json"}
+HEADERS = {
+    "Content-Type": "application/json",
+    "User-Agent": "Mozilla/5.0 (compatible; HoanhVillasBot/1.0)"
+}
 
 
 def extract_meta(html_path):
@@ -37,7 +40,7 @@ def extract_meta(html_path):
 def get_or_create_category(cat_name):
     if not cat_name:
         return None
-    r = requests.get(f"{WP_URL}/wp-json/wp/v2/categories", params={"search": cat_name}, auth=AUTH)
+    r = requests.get(f"{WP_URL}/wp-json/wp/v2/categories", params={"search": cat_name}, auth=AUTH, headers=HEADERS)
     r.raise_for_status()
     for c in r.json():
         if c["name"].strip().lower() == cat_name.strip().lower():
@@ -55,7 +58,7 @@ def get_or_create_category(cat_name):
 
 def upsert_post(endpoint, title, slug, body, category_ids=None):
     # Check if already exists by slug
-    r = requests.get(f"{WP_URL}/wp-json/wp/v2/{endpoint}", params={"slug": slug, "status": "any"}, auth=AUTH)
+    r = requests.get(f"{WP_URL}/wp-json/wp/v2/{endpoint}", params={"slug": slug, "status": "any"}, auth=AUTH, headers=HEADERS)
     r.raise_for_status()
     existing = r.json()
 
