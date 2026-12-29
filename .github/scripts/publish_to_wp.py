@@ -53,6 +53,8 @@ def get_or_create_category(cat_name):
         json={"name": cat_name.strip()},
     )
     r2.raise_for_status()
+    if r.status_code != 200:
+    print(f"[DEBUG {r.status_code}] {r.text[:500]}")
     return r2.json()["id"]
 
 
